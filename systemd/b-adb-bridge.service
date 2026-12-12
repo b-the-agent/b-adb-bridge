@@ -7,6 +7,8 @@ Wants=mobile-mcp.service
 [Service]
 Type=simple
 WorkingDirectory=/opt/b-adb-bridge
+# systemd gives services no HOME; mobilecli and adb both need one.
+Environment=HOME=/root
 Environment=ADB_SERVER_SOCKET=tcp:127.0.0.1:5037
 Environment=BRIDGE_CONFIG=/etc/b-adb-bridge/config.json
 Environment=BRIDGE_TOKEN_FILE=/etc/b-adb-bridge/token

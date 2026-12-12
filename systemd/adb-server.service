@@ -6,6 +6,8 @@ Before=mobile-mcp.service
 [Service]
 Type=simple
 Environment=ADB_SERVER_SOCKET=tcp:127.0.0.1:5037
+# systemd gives services no HOME; mobilecli and adb both need one.
+Environment=HOME=/root
 # -L forces the listener onto loopback. Never add -a.
 # Debian's adb 34.0.5 rejects -L with a literal IP ("listening on specified hostname
 # currently unsupported"); the accepted spelling is `localhost`, which binds 127.0.0.1 only.

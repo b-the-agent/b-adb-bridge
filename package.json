@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "@mobilenext/mobile-mcp": "1.0.21"
+  }
+}
