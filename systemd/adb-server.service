@@ -1,0 +1,17 @@
+[Unit]
+Description=ADB server, loopback only (b-adb-bridge)
+After=network.target
+Before=mobile-mcp.service
+
+[Service]
+Type=simple
+Environment=ADB_SERVER_SOCKET=tcp:127.0.0.1:5037
+# -L forces the listener onto loopback. Never add -a.
+ExecStart=/usr/lib/android-sdk/platform-tools/adb -L tcp:127.0.0.1:5037 nodaemon server
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
