@@ -1,0 +1,4 @@
+{
+  "_comment": "Only these packages can be read through bridge_logcat. Empty list = no logcat at all. Add package names, nothing else.",
+  "packages": []
+}
