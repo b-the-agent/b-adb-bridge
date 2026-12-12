@@ -462,7 +462,7 @@ async function bridgeDeviceStatus() {
   if (s.state === 'device') Object.assign(status, await readProps(s.serial));
   const err = deviceErrorText(s);
   if (err) status.hint = err;
-  return toolResult(JSON.stringify(status, null, 2), Boolean(err));
+  return toolResult(JSON.stringify(status, null, 2));
 }
 
 async function bridgeLogcat(args) {

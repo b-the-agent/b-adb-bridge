@@ -7,6 +7,8 @@ Requires=adb-server.service
 Type=simple
 WorkingDirectory=/opt/b-adb-bridge
 Environment=ADB_SERVER_SOCKET=tcp:127.0.0.1:5037
+# systemd gives services no HOME; mobilecli and adb both need one.
+Environment=HOME=/root
 # MOBILEMCP_AUTH comes from a 0600 file, never from argv.
 EnvironmentFile=/etc/b-adb-bridge/mcp.env
 ExecStart=/usr/bin/node /opt/b-adb-bridge/node_modules/@mobilenext/mobile-mcp/lib/index.js --listen 127.0.0.1:3000

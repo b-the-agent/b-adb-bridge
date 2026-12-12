@@ -67,7 +67,7 @@ fi
 echo "=== 5. real token, bridge_device_status ==="
 out="$(call tools/call '{"name":"bridge_device_status","arguments":{}}' "$TOK")"
 sed '$d' <<<"$out" | head -c 900; echo
-grep -q '"state"' <<<"$out" && ok "device status returned" || bad "device status failed"
+grep -q 'pinnedSerial' <<<"$out" && ok "device status returned" || bad "device status failed"
 
 echo "=== 6. device-scoped calls ==="
 out="$(call tools/call '{"name":"mobile_get_screen_size","arguments":{"device":"nope"}}' "$TOK")"
@@ -89,7 +89,10 @@ LANIP="$(hostname -I | awk '{print $1}')"
 code="$(curl -sS -o /dev/null -m 4 -w '%{http_code}' -X POST "http://${LANIP}:8787/mcp" \
   -H 'content-type: application/json' -H "authorization: Bearer $TOK" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' 2>/dev/null || echo refused)"
-if [ "$code" = "refused" ] || [ "$code" = "000" ]; then ok "http://${LANIP}:8787 refused (loopback only)"; else bad "gateway answered on ${LANIP}:8787 (HTTP $code)"; fi
+case "$code" in
+  refused|000*) ok "http://${LANIP}:8787 refused (loopback only)" ;;
+  *) bad "gateway answered on ${LANIP}:8787 (HTTP $code)" ;;
+esac
 
 echo
 echo "=== summary: ${PASS} pass, ${FAIL} fail ==="
