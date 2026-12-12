@@ -20,7 +20,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { execFile } from 'node:child_process';
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const ADB = process.env.ADB_BIN || '/usr/lib/android-sdk/platform-tools/adb';
 const ADB_SOCKET = process.env.ADB_SERVER_SOCKET || 'tcp:127.0.0.1:5037';
 
@@ -28,6 +28,8 @@ const CONFIG_PATH = process.env.BRIDGE_CONFIG || '/etc/b-adb-bridge/config.json'
 const TOKEN_PATH = process.env.BRIDGE_TOKEN_FILE || '/etc/b-adb-bridge/token';
 const LISTEN = process.env.BRIDGE_LISTEN || '127.0.0.1:8787';
 const UPSTREAM = process.env.BRIDGE_UPSTREAM || 'http://127.0.0.1:3000/mcp';
+
+const PIN_HELP = 'Pin the phone with: /opt/b-adb-bridge/scripts/pin-device.sh <SERIAL>  (see adb devices -l)';
 
 const MAX_BODY_BYTES = 1024 * 1024; // inbound JSON-RPC body cap
 const MAX_UPSTREAM_BYTES = 8 * 1024 * 1024; // a screenshot is ~1MB base64, be generous
@@ -200,7 +202,7 @@ function loadAll() {
   config = loadJson(CONFIG_PATH, null);
   if (!config) die(`cannot read config ${CONFIG_PATH}`);
   if (!config.pinnedSerial || config.pinnedSerial === 'REPLACE_WITH_PHONE_SERIAL') {
-    die('config has no pinnedSerial; run scripts/pin-device.sh <serial>');
+    die(`config has no pinnedSerial. ${PIN_HELP}`);
   }
 
   try {
@@ -319,7 +321,8 @@ function deviceErrorText(s) {
   return (
     `Phone ${s.serial} is NOT attached.\n` +
     `Plug it into the Pi with a USB data cable (not a charge-only cable), unlock it, ` +
-    `and accept the "Allow USB debugging" prompt. Check with: adb devices -l`
+    `and accept the "Allow USB debugging" prompt. Check with: adb devices -l\n` +
+    PIN_HELP
   );
 }
 
@@ -449,6 +452,7 @@ async function bridgeDeviceStatus() {
     attached: s.state !== 'absent' && s.state !== 'adb-error',
     authorized: s.state === 'device',
     foreignDevices: s.foreign,
+    locked: Boolean(locked),
     gates,
     allowedPackages,
     adb: { version: null },
@@ -654,7 +658,9 @@ async function checkForeignDevices(phase) {
   const s = await pinnedState(true);
   if (s.foreign.length) {
     locked = {
-      reason: `a different device is attached (${s.foreign.join(', ')}); this bridge only serves ${config.pinnedSerial}`,
+      reason:
+        `a different device is attached (${s.foreign.join(', ')}); this bridge only serves ${config.pinnedSerial}. ` +
+        PIN_HELP,
     };
     log('REFUSING', locked.reason);
   } else if (locked) {
