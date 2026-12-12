@@ -1,0 +1,23 @@
+[Unit]
+Description=b-adb-bridge gateway: token-gated, device-pinned MCP front (loopback only)
+After=adb-server.service mobile-mcp.service
+Requires=adb-server.service
+Wants=mobile-mcp.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/b-adb-bridge
+Environment=ADB_SERVER_SOCKET=tcp:127.0.0.1:5037
+Environment=BRIDGE_CONFIG=/etc/b-adb-bridge/config.json
+Environment=BRIDGE_TOKEN_FILE=/etc/b-adb-bridge/token
+Environment=BRIDGE_LISTEN=127.0.0.1:8787
+Environment=BRIDGE_UPSTREAM=http://127.0.0.1:3000/mcp
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /opt/b-adb-bridge/src/gateway.mjs
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
