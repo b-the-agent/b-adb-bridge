@@ -1,0 +1,11 @@
+{
+  "_comment": "Bridge policy. The pinned serial is written by scripts/pin-device.sh and must match exactly one attached phone.",
+  "pinnedSerial": "REPLACE_WITH_PHONE_SERIAL",
+  "refuseOnOtherDevice": true,
+  "gates": {
+    "screenshot": false,
+    "uiControl": false,
+    "crashDumps": false
+  },
+  "allowedPackagesFile": "/etc/b-adb-bridge/allowed-packages.json"
+}
