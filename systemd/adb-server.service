@@ -7,7 +7,9 @@ Before=mobile-mcp.service
 Type=simple
 Environment=ADB_SERVER_SOCKET=tcp:127.0.0.1:5037
 # -L forces the listener onto loopback. Never add -a.
-ExecStart=/usr/lib/android-sdk/platform-tools/adb -L tcp:127.0.0.1:5037 nodaemon server
+# Debian's adb 34.0.5 rejects -L with a literal IP ("listening on specified hostname
+# currently unsupported"); the accepted spelling is `localhost`, which binds 127.0.0.1 only.
+ExecStart=/usr/lib/android-sdk/platform-tools/adb -L tcp:localhost:5037 nodaemon server
 Restart=always
 RestartSec=3
 StandardOutput=journal
